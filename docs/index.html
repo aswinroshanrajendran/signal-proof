@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal Proof: do buying signals really come before growth?</title>
+<meta name="description" content="A growth operations project by Aswin Roshan Rajendran. Tests two buying signals on real French company data and compares them with a simpler one.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#141416;--soft:#4b525e;--line:#d5dae2;--pale:#eef1f5;--blue:#1c3cb2;--silver:#939aa6;--gold:#e7c070;--deep:#b3823c}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.6 Saira,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.w{max-width:1080px;margin:0 auto;padding:0 24px}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.1rem,5vw,3.5rem);font-weight:700;letter-spacing:-.02em;max-width:17ch}
+h2{font-size:clamp(1.5rem,3.2vw,2.1rem);font-weight:700;letter-spacing:-.01em;margin-bottom:12px;max-width:30ch}
+h3{font-size:1.12rem;font-weight:600;margin-bottom:6px}
+p{max-width:66ch;margin:0 0 14px}
+a{color:var(--blue);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
+section{padding:60px 0;border-top:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding:20px 0}
+.top nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+.real{background:var(--pale);padding:10px 0;font-size:.94rem;color:var(--soft)}.real b{color:var(--ink)}
+.hero{padding:44px 0 60px;display:grid;grid-template-columns:1fr 1.1fr;gap:32px 56px;align-items:start}
+.hero p{font-size:1.14rem;margin:20px 0 0;color:var(--soft)}
+.pick{border:0;padding:0;margin:0;min-width:0}
+.pick legend{font-weight:600;padding:0;margin-bottom:10px}
+.pick button{display:block;width:100%;font:inherit;line-height:1.35;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 12px;color:var(--ink);cursor:pointer}
+.pick button:last-of-type{border-bottom:1px solid var(--line)}
+.pick button:hover{background:var(--pale)}.pick button[aria-pressed=true]{background:var(--blue);color:#fff}
+.field{margin:20px 0 0}.field svg{display:block;width:100%;height:auto}
+.field rect{fill:#dfe3ea}.field rect.s{fill:var(--gold)}.field rect.x{fill:var(--blue)}
+.field figcaption{margin-top:12px;line-height:1.45}.field small{display:block;color:var(--soft);font-size:.95rem;margin-top:4px}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.95rem;margin:12px 0 0}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:7px}
+.scroll{overflow-x:auto;margin-top:22px}
+table{border-collapse:collapse;width:100%;font-size:.97rem}
+th,td{text-align:left;padding:13px 16px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-weight:600;font-size:.92rem;color:var(--soft);vertical-align:bottom}tbody th{font-weight:600}
+.num{text-align:right;white-space:nowrap}
+td.iv{width:34%;min-width:230px;padding-right:0}.iv svg{display:block;width:100%;height:30px;overflow:visible}
+.chart{position:relative;margin:24px 0 0}.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font:500 14px Saira,system-ui,sans-serif;fill:var(--soft)}.chart text.n{fill:var(--ink);font-weight:600}
+.tip{position:absolute;top:0;pointer-events:none;background:#fff;border:1px solid var(--silver);border-radius:4px;padding:8px 12px;font-size:.92rem;line-height:1.45;white-space:nowrap}
+.sum{display:flex;gap:2px;height:44px;margin:22px 0 0}.sum i{min-width:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px 48px;margin-top:22px}
+ul{margin:0;padding-left:20px;max-width:68ch}li{margin:9px 0}
+.note{background:#fdf5e2;box-shadow:inset 4px 0 var(--gold);padding:16px 20px;margin:26px 0 0;max-width:none}
+details{margin-top:18px}summary{cursor:pointer;color:var(--blue)}
+footer{border-top:1px solid var(--line);padding:32px 0 60px;color:var(--soft)}
+@media(max-width:820px){section{padding:44px 0}.hero,.two{grid-template-columns:1fr}.hero{padding-top:28px}
+.stack thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.stack tr{display:block;padding:14px 0;border-bottom:1px solid var(--line)}.stack th,.stack td{display:block;border:0;padding:2px 0;width:auto!important;min-width:0!important}.stack td[data-l]{display:flex;justify-content:space-between;gap:16px;white-space:normal}.stack td[data-l]::before{content:attr(data-l);color:var(--soft)}}
+</style></head><body>
+<div class="real"><div class="w"><b>Real public data.</b> French company registers, January 2025 to August 2026. Company data only, no names of people.</div></div>
+<div class="w">
+<header class="top"><b>Signal Proof</b><nav><a href="#results">Results</a><a href="#timing">Timing</a><a href="#use">What to do</a><a href="#method">Method</a><a href="#limits">Limits</a><a href="https://github.com/aswinroshanrajendran/signal-proof">Code</a></nav></header>
+<div class="hero"><div>
+<h1>I tested two buying signals. A simpler fact beat both.</h1>
+<p>Sales tools sell signals like “this company just won a contract, so it must be growing”. I checked two of them on real French data: did these companies open a new site in the next 6 months more often than similar companies?</p>
+<p>Both signals were real but weak or late. A simple fact from the public company register did much better: they had already opened a site recently.</p></div>
+<div><fieldset class="pick"><legend>You can call 1,000 companies. Which list do you choose?</legend>
+<button type="button" data-k="contract">They just won a public contract</button>
+<button type="button" data-k="capital">They just changed their capital</button>
+<button type="button" data-k="opened">They opened a site in the last 12 months</button></fieldset>
+<figure class="field" aria-live="polite"><svg viewBox="0 0 500 200" role="img" id="dots"></svg>
+<div class="key"><span><i style="background:var(--gold)"></i>Level of similar companies</span><span><i style="background:var(--blue)"></i>Above similar companies</span></div>
+<figcaption id="cap"></figcaption></figure></div></div>
+
+<section id="results"><h2>How much more likely is a new site?</h2>
+<p>Each company is compared with similar ones that had no signal: same sector, size, number of sites, region and month. A result of 1 means no difference.</p>
+<table class="stack"><thead><tr><th scope="col">Signal</th><th scope="col" class="num">Opened a site<br>within 6 months</th><th scope="col" class="num">Similar<br>companies</th><th scope="col" class="num">Times more<br>likely</th><th scope="col">With 95% interval</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="note"><b>The capital change number needs care.</b> Part of it only shows that a company is active. Compared with companies that changed their management, another ordinary legal notice, the result falls from <span data-v="capital"></span> to <span data-v="active"></span> times.</p></section>
+
+<section id="timing"><h2>The capital change notice arrives late</h2>
+<p>Openings were already high before the notice, and peaked in the three months before it. The signal finds companies that are growing, but it does not give a head start. For contracts, the small gap was there before the contract too.</p>
+<div class="chart" id="chart"></div>
+<p style="color:var(--soft);font-size:.97rem;margin-top:12px">Contract months hold only 43 to 71 openings each, so that line jumps by chance. I drew this chart after the main test, so read it as exploration.</p>
+<details><summary>See the numbers</summary><div class="scroll"><table id="tt"></table></div></details></section>
+
+<section id="use"><h2>What I would tell a sales team</h2>
+<div class="two"><div><h3>Do this</h3><ul><li>Start with companies that opened a site in the last 12 months. The public register is updated every month.</li><li>Use a capital change to find companies that are already growing.</li><li>Test a signal against similar companies before you pay for it.</li></ul></div>
+<div><h3>Avoid this</h3><ul><li>Building a list only on “won a public contract”. For companies with 10 or more staff, I found no clear difference.</li><li>Counting every new site number as growth. Most of them are moves.</li><li>Expecting a full pipeline. Even on the best list, about 94 companies out of 100 open nothing in 6 months.</li></ul></div></div></section>
+
+<section id="method"><h2>Only one new site number in four looks like growth</h2>
+<p>In France, a company that moves gets a new site number. From January 2025 to October 2026, existing companies received 308,081 of them. I removed the ones that were not clear openings.</p>
+<div class="sum" role="img" aria-label="210,673 linked to another site of the same company, 12,442 takeovers, 7,957 possible moves, 77,009 that look like real openings"><i style="flex:210673 0 0;background:var(--silver)"></i><i style="flex:12442 0 0;background:var(--ink)"></i><i style="flex:7957 0 0;background:var(--gold)"></i><i style="flex:77009 0 0;background:var(--blue)"></i></div>
+<div class="key"><span><i style="background:var(--silver)"></i>Linked to an older site, mostly moves: 210,673</span><span><i style="background:var(--ink)"></i>Takeovers: 12,442</span><span><i style="background:var(--gold)"></i>Possible moves: 7,957</span><span><i style="background:var(--blue)"></i>Look like real openings: 77,009</span></div>
+<div class="two"><div><h3>How I kept the test fair</h3><ul><li>For contracts and capital changes, I fixed the method before seeing the result.</li><li>I ran the same calculation on random fake signals. It found nothing in 12 out of 12 runs.</li><li>I looked at the 6 months before each signal, not only after.</li><li>The simpler signal came from a later, open search, so I checked it separately in each half of the period: 3.5 and 3.7 times.</li></ul></div>
+<div><h3>What did not hold</h3><ul><li>In industry, capital change looked strong in the first half (2.4 times), then disappeared in the second (1.1 times).</li><li>Contracts far from the company's base looked better, but those companies were already opening more sites before.</li><li>In finance and holding companies, capital change showed no clear effect.</li></ul></div></div></section>
+
+<section id="limits"><h2>What this does not prove</h2>
+<ul><li>It shows a link, not a cause.</li><li>A new site is a sign of growth. It does not mean the company wants to buy something.</li><li>The three lists hold different kinds of companies. That is why each one is compared with its own similar companies.</li><li>The simpler signal is counted by company and month, so one company can appear several times. The interval takes this into account.</li><li>Public contracts under €40,000 are often missing. Company size is only known for the end of 2024, and is missing for many small companies.</li><li>About 9% of contract winners had no good match and were left out, often the larger ones.</li><li>A site can be an equipment point, not an office.</li></ul></section>
+
+<section><h2>How it was built</h2>
+<p>SQL and dbt on DuckDB, with 20 automatic data checks. Python for the statistics, with its own tests. The files hold 44.7 million sites and 3.4 million contract rows, and the whole project runs for free.</p>
+<p>Data: DECP public contracts (consolidated by decp.info), Sirene (Insee) and BODACC (DILA), Licence Ouverte 2.0.</p></section>
+<footer><p>Personal project by <a href="https://aswinroshanrajendran.github.io/aswin-portfolio/">Aswin Roshan Rajendran</a>, built with Claude, December 2026. See also <a href="https://aswinroshanrajendran.github.io/pipeline-truth/">Pipeline Truth</a> and <a href="https://aswinroshanrajendran.github.io/agent-gate/">Agent Gate</a>.</p></footer></div>
+<script>
+const D={"contract": {"rate_signal": 1.0069, "rate_similar": 0.8124, "ratio": 1.2395, "low": 1.1039, "high": 1.3918, "n": 27410}, "capital": {"rate_signal": 1.1996, "rate_similar": 0.6276, "ratio": 1.9114, "low": 1.7439, "high": 2.095, "n": 36846}, "opened": {"rate_signal": 6.2879, "rate_similar": 1.7484, "ratio": 3.5964, "low": 3.4218, "high": 3.7799, "n": 288633}, "active": {"rate_signal": 1.2552, "rate_similar": 0.947, "ratio": 1.3255, "low": 1.1944, "high": 1.4711, "n": 37443}, "t_contract": [1.01, 1.02, 1.27, 1.26, 1.28, 1.02, 1.39, 1.24, 1.15, 1.32, 0.94, 1.18], "t_capital": [1.97, 1.75, 2.08, 2.74, 3.22, 3.23, 2.17, 1.85, 2.03, 2.3, 1.77, 1.86]},$=s=>document.querySelector(s),f1=x=>x.toFixed(1),f2=x=>x.toFixed(2);
+document.querySelectorAll('[data-v]').forEach(e=>e.textContent=f1(D[e.dataset.v].ratio));
+// 1,000 companies, scattered in a fixed order
+let g='',o=[...Array(1000).keys()],s=7;for(let i=999;i;i--){s=s*16807%2147483647;const j=s%(i+1);[o[i],o[j]]=[o[j],o[i]]}
+for(let i=0;i<1000;i++)g+=`<rect x="${i%50*10+1}" y="${(i/50|0)*10+1}" width="8" height="8" rx="1.5"/>`;
+$('#dots').innerHTML=g;const R=[...document.querySelectorAll('#dots rect')];
+const TX={contract:'After a contract',capital:'After a capital change',opened:'After a recent opening'};
+function show(k){const d=D[k],a=Math.round(d.rate_signal*10),b=Math.round(d.rate_similar*10);
+ R.forEach(r=>r.removeAttribute('class'));o.slice(0,a).forEach((n,i)=>R[n].setAttribute('class',i<b?'s':'x'));
+ document.querySelectorAll('.pick button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));
+ $('#dots').setAttribute('aria-label',`${a} of 1,000 squares are coloured`);
+ $('#cap').innerHTML=`<b>${TX[k]}, ${a} companies out of 1,000 open a new site within 6 months.</b><small>Among similar companies: ${b}. Each square is one company.</small>`}
+document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>show(b.dataset.k));show('contract');
+// results table
+const X=v=>v/4*100;
+$('#rows').innerHTML=[['contract','Won a public contract'],['capital','Changed its capital'],['opened','Opened a site in the last 12 months']].map(([k,n])=>{const d=D[k];
+ return `<tr><th scope="row">${n}</th><td class="num" data-l="Opened a site within 6 months">${f1(d.rate_signal)}%</td><td class="num" data-l="Similar companies">${f1(d.rate_similar)}%</td><td class="num" data-l="Times more likely"><b>${f1(d.ratio)}</b></td><td class="iv"><svg role="img" aria-label="${f2(d.ratio)}, between ${f2(d.low)} and ${f2(d.high)}"><line x1="0" x2="100%" y1="15" y2="15" stroke="#d5dae2"/><line x1="${X(1)}%" x2="${X(1)}%" y1="2" y2="28" stroke="#141416"/><line x1="${X(d.low)}%" x2="${X(d.high)}%" y1="15" y2="15" stroke="#1c3cb2" stroke-width="6" stroke-linecap="round" opacity=".35"/><circle cx="${X(d.ratio)}%" cy="15" r="6" fill="#1c3cb2"/><title>${f2(d.low)} to ${f2(d.high)}</title></svg><small style="color:var(--soft)">${f2(d.low)} to ${f2(d.high)}</small></td></tr>`}).join('');
+// timing chart
+const M=[6,5,4,3,2,1].map(n=>n+(n>1?' months':' month')+' before').concat([1,2,3,4,5,6].map(n=>'Month '+n+' after'));
+function chart(){const W=Math.max(320,$('#chart').clientWidth),H=W<560?300:340,L=30,Rr=W<560?14:140,T=30,B=48,x=i=>L+(i+.5)*(W-L-Rr)/12,y=v=>T+(3.5-v)/3.5*(H-T-B),mid=(x(5)+x(6))/2;
+ const ln=a=>a.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join('');let h=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Times more likely to open a site, by month, before and after the signal">`;
+ for(const v of [0,1,2,3])h+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="${v==1?'#141416':'#d5dae2'}"/><text x="${L-10}" y="${y(v)+5}" text-anchor="end">${v}</text>`;
+ h+=`<line x1="${mid}" x2="${mid}" y1="${T-8}" y2="${H-B}" stroke="#606875" stroke-dasharray="4 4"/><text x="${mid}" y="${T-14}" text-anchor="middle" class="n">Signal</text>`;
+ for(let i=0;i<12;i++)h+=`<text x="${x(i)}" y="${H-B+20}" text-anchor="middle">${i<6?6-i:i-5}</text>`;
+ h+=`<text x="${(x(0)+x(5))/2}" y="${H-4}" text-anchor="middle">Months before</text><text x="${(x(6)+x(11))/2}" y="${H-4}" text-anchor="middle">Months after</text>`;
+ for(const [a,c] of [[D.t_contract,'#b3823c'],[D.t_capital,'#1c3cb2']])h+=`<path d="${ln(a)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`+a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${c}" stroke="#fff" stroke-width="2"/>`).join('');
+ if(Rr>100)h+=`<text class="n" x="${x(11)+14}" y="${y(D.t_capital[11])+5}">Capital change</text><text class="n" x="${x(11)+14}" y="${y(D.t_contract[11])+5}">Public contract</text>`;
+ h+=`<line id="cr" y1="${T}" y2="${H-B}" stroke="#939aa6" visibility="hidden"/></svg><div class="tip" hidden></div><div class="key"><span><i style="background:#1c3cb2"></i>Capital change</span><span><i style="background:#b3823c"></i>Public contract</span><span>1 = same as similar companies</span></div>`;
+ const C=$('#chart');C.innerHTML=h;const t=C.querySelector('.tip'),sv=C.querySelector('svg'),cr=C.querySelector('#cr');
+ sv.onpointermove=e=>{const r=sv.getBoundingClientRect(),i=Math.max(0,Math.min(11,Math.floor((e.clientX-r.left-L)/((W-L-Rr)/12))));cr.setAttribute('x1',x(i));cr.setAttribute('x2',x(i));cr.setAttribute('visibility','visible');t.hidden=false;t.innerHTML=`<b>${M[i]}</b><br>Capital change: ${f1(D.t_capital[i])} times<br>Public contract: ${f1(D.t_contract[i])} times`;t.style.left=Math.min(W-t.offsetWidth,Math.max(0,x(i)+(i>5?-t.offsetWidth-12:12)))+'px';t.style.top=(i>=3&&i<=5?H-B-t.offsetHeight-6:T)+'px'};
+ sv.onpointerleave=()=>{t.hidden=true;cr.setAttribute('visibility','hidden')}}
+chart();let last=innerWidth;addEventListener('resize',()=>{if(innerWidth!==last){last=innerWidth;chart()}});
+$('#tt').innerHTML='<thead><tr><th scope="col">Month</th><th scope="col" class="num">Capital change</th><th scope="col" class="num">Public contract</th></tr></thead><tbody>'+M.map((m,i)=>`<tr><th scope="row">${m}</th><td class="num">${f2(D.t_capital[i])}</td><td class="num">${f2(D.t_contract[i])}</td></tr>`).join('')+'</tbody>';
+</script></body></html>
