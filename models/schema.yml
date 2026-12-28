@@ -1,0 +1,59 @@
+version: 2
+models:
+  - name: stg_companies
+    columns: [{name: siren, data_tests: [unique, not_null]}, {name: created_on, data_tests: [not_null]}]
+  - name: stg_sites
+    columns: [{name: siret, data_tests: [unique, not_null]}, {name: opened_on, data_tests: [not_null]}]
+  - name: stg_site_links
+    columns: [{name: siret, data_tests: [unique, not_null]}]
+  - name: int_openings
+    columns:
+      - {name: siret, data_tests: [unique]}
+      - name: opening_type
+        data_tests: [not_null, {accepted_values: {arguments: {values: [move, takeover, possible_move, real_opening]}}}]
+  - name: int_signals
+    columns:
+      - {name: siren, data_tests: [{relationships: {arguments: {to: ref('stg_companies'), field: siren}}}]}
+      - {name: signal, data_tests: [{accepted_values: {arguments: {values: [contract, capital_change, management_change]}}}]}
+unit_tests:
+  - name: openings_are_sorted_correctly
+    description: "A linked move, a takeover, a close-by closure and a real opening must not be mixed."
+    model: int_openings
+    given:
+      - input: ref('stg_companies')
+        rows: [{siren: "A", created_on: "2020-01-01"}]
+      - input: ref('stg_sites')
+        rows:
+          - {siren: "A", siret: "A0", opened_on: "2020-01-01", department: "75"}
+          - {siren: "A", siret: "A1", opened_on: "2025-03-01", department: "75"}
+          - {siren: "A", siret: "A2", opened_on: "2025-03-01", department: "69"}
+          - {siren: "A", siret: "A3", opened_on: "2025-06-01", department: "33"}
+          - {siren: "A", siret: "A4", opened_on: "2025-06-01", department: "13"}
+      - input: ref('stg_site_links')
+        rows: [{siret: "A1", same_company: true, other_company: false}, {siret: "A2", same_company: false, other_company: true}]
+      - input: ref('stg_site_closures')
+        rows: [{siren: "A", siret: "A0", closed_on: "2025-05-01", department: "33"}]
+    expect:
+      rows:
+        - {siret: "A1", opening_type: move}
+        - {siret: "A2", opening_type: takeover}
+        - {siret: "A3", opening_type: possible_move}
+        - {siret: "A4", opening_type: real_opening}
+  - name: only_first_signal_in_12_months
+    model: int_signals
+    given:
+      - input: ref('stg_companies')
+        rows: [{siren: "A", created_on: "2020-01-01"}, {siren: "B", created_on: "2020-01-01"}, {siren: "C", created_on: "2025-01-10"}]
+      - input: ref('stg_contracts')
+        rows:
+          - {siren: "A", signal_on: "2024-10-01"}
+          - {siren: "A", signal_on: "2025-02-01"}
+          - {siren: "B", signal_on: "2024-01-05"}
+          - {siren: "B", signal_on: "2025-02-01"}
+          - {siren: "C", signal_on: "2025-02-01"}
+      - input: ref('stg_capital_changes')
+        rows: []
+      - input: ref('stg_management_changes')
+        rows: []
+    expect:
+      rows: [{signal: contract, siren: "B", signal_on: "2025-02-01"}]

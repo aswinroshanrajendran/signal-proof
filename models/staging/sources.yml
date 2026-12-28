@@ -1,0 +1,15 @@
+version: 2
+sources:
+  - name: raw
+    meta: {external_location: "read_parquet('data/{name}.parquet')"}
+    tables:
+      - {name: decp, description: "Public contracts (DECP, consolidated by decp.info), Licence Ouverte 2.0"}
+      - {name: etab, description: "Sirene, all sites (Insee), Licence Ouverte 2.0"}
+      - {name: ul, description: "Sirene, all companies (Insee)"}
+      - {name: hist, description: "Sirene, history of sites (Insee)"}
+      - {name: succ, description: "Sirene, links between an old and a new site (Insee)"}
+  - name: raw_bodacc
+    meta: {external_location: "read_csv('data/{name}.csv', delim=';', header=true, all_varchar=true)"}
+    tables:
+      - {name: cap, description: "BODACC notices that mention the capital (DILA). Names are never requested."}
+      - {name: mgmt, description: "BODACC notices that mention the management (DILA). Names are never requested."}

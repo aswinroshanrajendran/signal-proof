@@ -1,0 +1,8 @@
+data/
+target/
+logs/
+tmp/
+*.duckdb*
+__pycache__/
+.pytest_cache/
+.user.yml

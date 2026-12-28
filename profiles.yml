@@ -1,0 +1,10 @@
+signal_proof:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('SP_DB', 'signal_proof.duckdb') }}"
+      threads: 1
+      settings:
+        memory_limit: "{{ env_var('SP_MEM', '5GB') }}"
+        preserve_insertion_order: false

@@ -1,0 +1,19 @@
+name: signal_proof
+version: "1.0.0"
+config-version: 2
+profile: signal_proof
+model-paths: [models]
+seed-paths: [seeds]
+test-paths: [tests]
+vars:
+  window_start: "2025-01-01"
+  window_end: "2026-02-28"
+  outcome_months: 6
+models:
+  signal_proof:
+    +materialized: table
+seeds:
+  signal_proof:
+    +column_types: {department: varchar, region: varchar}
+flags:
+  send_anonymous_usage_stats: false
